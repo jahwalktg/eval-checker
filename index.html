@@ -1,0 +1,691 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>사회복지기관 평가 점검기</title>
+<meta name="description" content="평가 지표마다 챙길 서류·입력할 곳·인정 안 되는 경우를 모아, 줄마다 있음·없음을 눌러 점검하고 예상 점수·남은 일·담당자별 할 일을 한눈에 봅니다.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+:root{--ink:#1d2b2d;--sub:#5b6b6d;--bg:#f4f6f3;--card:#fff;--line:#dbe2de;--main:#0f6b66;--soft:#e3f0ee;--hot:#c2491d;--hotsoft:#fbeae3;--warn:#fff3d6;--ok:#1f7a4a;--oksoft:#e4f3ea}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Pretendard,'Malgun Gothic',sans-serif;word-break:keep-all}
+button,input,select,textarea{font:inherit;color:inherit}a{color:var(--main)}
+:focus-visible{outline:3px solid #ffb454;outline-offset:1px}
+.top{display:flex;align-items:center;gap:14px;padding:12px 22px;background:#fff;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;margin-right:auto}
+.brand svg{width:40px;height:40px;flex:none}
+.brand h1{font-size:1.25rem;margin:0;line-height:1.2}.brand small{display:block;color:var(--sub);font-size:.8rem;font-weight:400}
+.btn{border:1px solid var(--line);background:#fff;border-radius:9px;padding:8px 14px;cursor:pointer;font-weight:600;text-decoration:none;display:inline-flex;align-items:center;gap:6px;color:var(--ink)}
+.btn:hover{border-color:var(--main)}.btn.p{background:var(--main);border-color:var(--main);color:#fff}.btn.s{padding:4px 10px;font-size:.86rem}.btn:disabled{opacity:.45;cursor:default}
+main{max-width:1180px;margin:0 auto;padding:18px 22px 40px}
+footer{padding:22px;color:var(--sub);font-size:.82rem;text-align:center;line-height:1.7}
+
+/* 기관 종류 */
+.kinds{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px;margin-bottom:14px}
+.kind{display:grid;grid-template-columns:44px 1fr;gap:10px;align-items:center;text-align:left;background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px;cursor:pointer}
+.kind svg{width:44px;height:44px}.kind b{display:block;font-size:1rem}.kind span{display:block;font-size:.84rem;color:var(--sub)}
+.kind[aria-pressed=true]{border-color:var(--main);background:var(--soft)}
+.kind:disabled{cursor:default;opacity:.6}.kind:disabled:hover{border-color:var(--line)}
+.kind:not(:disabled):hover{border-color:var(--main)}
+
+/* 점수판 */
+.board{display:grid;grid-template-columns:260px 1fr;gap:14px;margin-bottom:14px}
+.panel{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px}
+.total{display:flex;flex-direction:column;gap:8px}
+.total .l{font-size:.9rem;color:var(--sub)}
+.total .v{font-size:2.6rem;font-weight:800;line-height:1;color:var(--main)}.total .v small{font-size:1rem;color:var(--sub);font-weight:600}
+.total .s{font-size:.86rem;color:var(--sub)}
+.ring{display:flex;align-items:center;gap:12px;margin-top:6px}
+.ring svg{width:64px;height:64px;flex:none}.ring b{display:block;font-size:1.05rem}.ring span{font-size:.82rem;color:var(--sub)}
+.areas{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.area{text-align:left;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px;cursor:pointer}
+.area:hover{border-color:var(--main)}.area[aria-pressed=true]{border-color:var(--main);background:var(--soft)}
+.area .nm{font-weight:700;font-size:.95rem}.area .pt{font-size:.85rem;color:var(--sub)}
+.meter{height:7px;background:#edf1ee;border-radius:9px;overflow:hidden;margin-top:7px}.meter i{display:block;height:100%;background:var(--main);border-radius:9px}
+.boardnote{grid-column:1/-1;font-size:.86rem;color:var(--sub);margin:0}
+
+/* 도구 줄 */
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:4px 0 12px}
+.seg{display:inline-flex;background:#fff;border:1px solid var(--line);border-radius:10px;padding:3px;gap:2px}
+.seg button{border:0;background:none;border-radius:8px;padding:6px 12px;cursor:pointer;font-weight:600;color:var(--sub)}
+.seg button[aria-pressed=true]{background:var(--main);color:#fff}
+.search{flex:1;min-width:180px;border:1px solid var(--line);border-radius:10px;padding:8px 12px;background:#fff}
+
+/* 지표 카드 */
+.ind{background:#fff;border:1px solid var(--line);border-radius:14px;margin-bottom:10px}
+.ind[open]{border-color:#b9cdc8}
+.ind>summary{list-style:none;display:grid;grid-template-columns:42px 1fr auto;gap:12px;align-items:center;padding:12px 14px;cursor:pointer}
+.ind>summary::-webkit-details-marker{display:none}
+.no{width:42px;height:42px;border-radius:50%;border:2px solid var(--main);color:var(--main);display:grid;place-items:center;font-weight:800}
+.ind.done .no{background:var(--main);color:#fff}
+.nm b{font-size:1.05rem}.nm small{display:block;color:var(--sub);font-size:.82rem}
+.tag{display:inline-block;font-size:.75rem;border:1px solid var(--line);border-radius:20px;padding:1px 8px;margin-left:6px;color:var(--sub);font-weight:600;vertical-align:2px}
+.tag.rel{background:var(--warn);border-color:#f0d9a0;color:#7a5a12}
+.sumr{display:flex;align-items:center;gap:12px;font-size:.86rem;color:var(--sub);text-align:right}
+.sumr .pct{font-weight:700;color:var(--ink);min-width:56px}
+.sumr .est{font-weight:800;color:var(--main);font-size:1rem;min-width:62px}
+.miss{color:var(--hot);font-weight:700}
+.body{padding:0 16px 16px 68px}
+.who{background:var(--bg);border-radius:10px;padding:10px 12px;font-size:.94rem;margin:0 0 12px}
+.row2{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px}
+.row2 label{font-size:.88rem;color:var(--sub);display:flex;align-items:center;gap:6px}
+.row2 input{border:1px solid var(--line);border-radius:8px;padding:5px 9px;width:120px;background:#fff}
+.row2 input.estin{width:80px}
+.h4{font-size:.92rem;font-weight:800;margin:14px 0 6px;display:flex;align-items:center;gap:8px}
+.h4 svg{width:20px;height:20px}
+.chk{display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:start;padding:8px 0;border-top:1px dashed var(--line)}
+.chk:first-of-type{border-top:0}
+.chk .t b{font-weight:600}.chk .t span{display:block;font-size:.85rem;color:var(--sub)}
+.tri{display:inline-flex;border:1px solid var(--line);border-radius:9px;overflow:hidden;flex:none}
+.tri button{border:0;background:#fff;padding:4px 9px;cursor:pointer;font-size:.84rem;font-weight:700;color:var(--sub);border-left:1px solid var(--line)}
+.tri button:first-child{border-left:0}
+.tri button.on[data-v=y]{background:var(--oksoft);color:var(--ok)}
+.tri button.on[data-v=n]{background:var(--hotsoft);color:var(--hot)}
+.tri button.on[data-v=x]{background:#eef0ee;color:var(--ink)}
+.chk.st-n .t b{color:var(--hot)}
+.yrs{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:4px;font-size:.82rem}.yrs em{font-style:normal;color:var(--sub)}.yrs label{display:flex;gap:3px;align-items:center}.ywarn{color:var(--hot);font-weight:700}
+.calc{background:var(--bg);border-radius:12px;padding:4px 12px 12px;margin:0 0 10px}.cpart{margin-top:8px}.cpart>b{font-size:.92rem}
+.cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:6px;margin:6px 0}.cgrid label{display:flex;flex-direction:column;font-size:.8rem;color:var(--sub);gap:2px}
+.cgrid input,.cgrid select{border:1px solid var(--line);border-radius:8px;padding:5px 8px;background:#fff;color:var(--ink)}
+.cres{font-weight:700;color:var(--main);font-size:.92rem}.cpart small{display:block;color:var(--sub);font-size:.8rem}.ctot{margin-top:8px;font-weight:800}
+.no.long{font-size:.72rem}
+.bad{margin:0;padding-left:20px;font-size:.9rem}.bad li{margin:2px 0}
+.menus{margin:0;padding-left:20px;font-size:.88rem;color:var(--sub)}
+.memo{width:100%;min-height:62px;border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin-top:6px;resize:vertical}
+.att{border:2px dashed #9db8b4;border-radius:12px;padding:10px 12px;background:#fbfcfb;font-size:.88rem}
+.att.on{background:var(--soft);border-color:var(--main)}
+.att ul{list-style:none;margin:6px 0 0;padding:0}.att li{display:flex;gap:8px;align-items:center;padding:3px 0}
+.att li span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.warnbox{background:var(--warn);border-radius:10px;padding:8px 12px;font-size:.86rem;margin:8px 0}
+
+/* 남은 일 · 담당자 */
+.todo{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:10px}
+.todo h3{margin:0 0 6px;font-size:1rem}.todo h3 small{color:var(--sub);font-weight:400;margin-left:6px}
+.todo ul{margin:0;padding-left:20px}.todo li{margin:3px 0}
+.todo li.n{color:var(--hot)}.todo li em{font-style:normal;font-size:.8rem;color:var(--sub);margin-left:4px}
+.empty{background:#fff;border:1px dashed var(--line);border-radius:14px;padding:24px;text-align:center;color:var(--sub)}
+
+/* 도움말 */
+.help{background:#fff;border:1px solid var(--line);border-radius:14px;margin-bottom:14px}
+.help>summary{cursor:pointer;padding:12px 16px;font-weight:700;list-style:none;display:flex;align-items:center;gap:8px}
+.help>summary::-webkit-details-marker{display:none}
+.help>summary svg{width:22px;height:22px}
+.helpin{display:grid;grid-template-columns:1fr 330px;gap:18px;padding:0 16px 16px}
+.helpin ol{margin:0;padding-left:22px}.helpin li{margin:4px 0}
+.demo{border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--bg);font-size:.86rem}
+.demo .d1{display:grid;grid-template-columns:auto 1fr;gap:8px;align-items:center;background:#fff;border-radius:8px;padding:8px;margin-bottom:6px;position:relative}
+.demo .tri button{padding:3px 7px;font-size:.78rem}
+.demo .cur{position:absolute;width:18px;height:18px;left:10px;top:30px;animation:mv 6s infinite;pointer-events:none}
+@keyframes mv{0%{transform:translate(120px,10px)}20%{transform:translate(8px,-14px)}30%{transform:translate(8px,-14px) scale(.85)}55%{transform:translate(8px,24px)}65%{transform:translate(46px,24px) scale(.85)}100%{transform:translate(120px,10px)}}
+.demo .a1{animation:on1 6s infinite}.demo .a2{animation:on2 6s infinite}
+@keyframes on1{0%,29%{background:#fff;color:var(--sub)}30%,100%{background:var(--oksoft);color:var(--ok)}}
+@keyframes on2{0%,64%{background:#fff;color:var(--sub)}65%,100%{background:var(--hotsoft);color:var(--hot)}}
+.demo p{margin:6px 0 0;color:var(--sub)}
+
+/* 직접 만들기 */
+.maker{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:14px}
+.maker h3{margin:0 0 6px;font-size:1.02rem}
+.maker .f{display:grid;grid-template-columns:1fr 1fr 110px;gap:8px;margin:8px 0}
+.maker input,.maker textarea{border:1px solid var(--line);border-radius:9px;padding:7px 10px;width:100%;background:#fff}
+.maker textarea{min-height:90px}
+.maker p{font-size:.86rem;color:var(--sub);margin:4px 0}
+
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:10px;font-size:.92rem;z-index:9}
+
+@media (max-width:760px){
+ .board{grid-template-columns:1fr}.helpin{grid-template-columns:1fr}
+ .body{padding:0 12px 14px}.ind>summary{grid-template-columns:36px 1fr;}.sumr{grid-column:1/-1;justify-content:flex-start}
+ .no{width:36px;height:36px}.maker .f{grid-template-columns:1fr}
+ .top{padding:10px 14px}main{padding:14px}
+}
+#printArea{display:none}
+@media print{
+ body{background:#fff;font-size:11pt}
+ .top,.kinds,.board,.bar,.help,.maker,main>#list,main>#view,footer,.toast{display:none!important}
+ #printArea{display:block}
+ #printArea h2{font-size:14pt;margin:0 0 4pt}
+ #printArea table{width:100%;border-collapse:collapse;margin-bottom:8pt;page-break-inside:auto}
+ #printArea td,#printArea th{border:1px solid #999;padding:3pt 5pt;font-size:9.5pt;vertical-align:top}
+ #printArea th{background:#eee}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <svg viewBox="0 0 48 48" fill="none" stroke="#0f6b66" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 9h-4a3 3 0 0 0-3 3v28a3 3 0 0 0 3 3h26a3 3 0 0 0 3-3V12a3 3 0 0 0-3-3h-4"/><rect x="16" y="5" width="16" height="8" rx="2"/><path d="M15 23l3 3 6-6M15 34l3 3 6-6M28 24h7M28 35h7"/></svg>
+    <h1>사회복지기관 평가 점검기 <small>지표마다 서류·입력·할 일을 줄 단위로 점검하고, 예상 점수와 남은 일을 한눈에</small></h1>
+  </div>
+  <button class="btn" type="button" id="btnPrint">A4 점검표 인쇄</button>
+  <button class="btn" type="button" id="btnSave">파일로 저장</button>
+  <label class="btn" style="margin:0">불러오기<input type="file" id="fileLoad" accept=".json,application/json" hidden></label>
+</header>
+
+<main>
+  <div class="kinds" id="kinds" role="group" aria-label="기관 종류"></div>
+
+  <details class="help" id="help">
+    <summary><svg viewBox="0 0 24 24" fill="none" stroke="#0f6b66" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9.5"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5V14M12 17.5v.01"/></svg>처음 쓰는 순서와 알아 두실 것</summary>
+    <div class="helpin">
+      <div>
+        <ol>
+          <li>위에서 <b>기관 종류</b>를 고르고, 점검할 <b>연도</b>를 누릅니다.</li>
+          <li>지표 이름을 눌러 펼치면 <b>챙길 서류 · 시스템 입력 · 할 일</b>이 줄마다 나옵니다.</li>
+          <li>줄마다 <b>있음</b>(입력함·했음) · <b>없음</b> · <b>해당 없음</b>을 누릅니다. 안 누른 줄은 「아직 안 봄」입니다.</li>
+          <li>지표마다 <b>담당자</b>와 <b>예상 점수</b>를 적습니다. 「준비한 만큼」을 누르면 있음 비율로 예상 점수를 채워 줍니다(대략입니다). <b>시설평가·서울형·경기도형·지역아동센터</b>은 「기준대로 계산」이 충족한 항목 수와 계산 칸의 숫자로 배점기준대로 점수를 냅니다. 3년 매년 증빙이 필요한 항목은 「증빙 있는 해」에 2024·2025·2026을 표시하세요(한 해라도 빠지면 미인정).</li>
+          <li>위의 <b>남은 일</b>을 누르면 없음·아직 안 본 줄만 모여 나오고, <b>목록 복사</b>로 회의 자료나 메신저에 붙일 수 있습니다.</li>
+          <li><b>담당자별</b>로 보면 누가 무엇을 챙길지 나뉘어 보입니다.</li>
+        </ol>
+        <div class="warnbox"><b>알아 두실 것</b> — 점검 표시·메모·담당자는 <b>이 컴퓨터의 이 브라우저에만</b> 저장됩니다. 다른 컴퓨터로 옮기려면 「파일로 저장」 → 그 컴퓨터에서 「불러오기」. 첨부한 파일도 이 브라우저에만 있고, 브라우저 기록을 지우면 사라집니다. <b>참여자·이용자 개인정보가 든 서류는 첨부하지 마세요</b>(파일 이름과 위치만 메모에 적기를 권합니다).</div>
+        <p style="font-size:.86rem;color:var(--sub)"><b>잘 안 될 때</b> — 점수가 이상하면 「해당 없음」을 너무 많이 누르지 않았는지 보세요(해당 없음은 준비율 계산에서 빠집니다). 예상 점수는 스스로 가늠하는 칸이라, 상대평가·설문 지표는 실제 점수와 다를 수 있습니다.</p>
+      </div>
+      <div class="demo" aria-hidden="true">
+        <b>이렇게 누릅니다</b>
+        <div class="d1" style="margin-top:8px"><span class="tri"><button class="a1">있음</button><button>없음</button><button>해당 없음</button></span><span>취업자 근로계약서</span>
+          <svg class="cur" viewBox="0 0 24 24"><path d="M4 2l14 9-6 1 4 8-3 1-4-8-5 4z" fill="#1d2b2d" stroke="#fff" stroke-width="1.2"/></svg></div>
+        <div class="d1"><span class="tri"><button>있음</button><button class="a2">없음</button><button>해당 없음</button></span><span>고용보험 자격이력</span></div>
+        <p>없음을 누른 줄은 빨간 글씨가 되고, 「남은 일」에 모입니다.</p>
+      </div>
+    </div>
+  </details>
+
+  <section id="makerBox" class="maker" hidden>
+    <h3>우리 기관 점검표 직접 만들기</h3>
+    <p>평가 지표를 한 개씩 넣습니다. 서류·할 일은 <b>한 줄에 하나</b>씩 적고, 설명을 붙이려면 줄 안에 <b>「 - 」</b>(띄우고 빼기표 띄우고)로 나눕니다. 예: <code>안전점검표 - 월 1회, 사후조치 기록까지</code></p>
+    <div class="f"><input id="mkArea" placeholder="영역 (예: 시설 및 환경)"><input id="mkName" placeholder="지표 이름 (예: 시설 안전관리)"><input id="mkMax" type="number" min="0" step="0.5" placeholder="배점"></div>
+    <textarea id="mkDocs" placeholder="챙길 서류·할 일을 한 줄에 하나씩"></textarea>
+    <div class="bar" style="margin:8px 0 0"><button class="btn p" type="button" id="mkAdd">지표 넣기</button><button class="btn" type="button" id="mkClear">만든 지표 모두 지우기</button><span style="font-size:.84rem;color:var(--sub)">만든 지표는 카드의 「이 지표 지우기」로 하나씩 지울 수도 있습니다.</span></div>
+  </section>
+
+  <section class="board" id="board">
+    <div class="panel total">
+      <div class="l">예상 점수</div>
+      <div class="v" id="tot">0</div>
+      <div class="s" id="totSub"></div>
+      <div class="ring" id="ring"></div>
+    </div>
+    <div class="panel"><div class="areas" id="areas"></div></div>
+    <p class="boardnote" id="boardNote"></p>
+  </section>
+
+  <div class="bar">
+    <div class="seg" id="years" role="group" aria-label="연도"></div>
+    <div class="seg" id="views" role="group" aria-label="보기">
+      <button type="button" data-view="list" aria-pressed="true">지표별 점검</button>
+      <button type="button" data-view="todo" aria-pressed="false">남은 일</button>
+      <button type="button" data-view="owner" aria-pressed="false">담당자별</button>
+    </div>
+    <div class="seg" id="filters" role="group" aria-label="거르기">
+      <button type="button" data-f="all" aria-pressed="true">모두</button>
+      <button type="button" data-f="miss" aria-pressed="false">빠진 것 있는 지표</button>
+    </div>
+    <input class="search" id="q" type="search" placeholder="찾기: 서류 이름, 지표 이름, 메뉴…">
+  </div>
+
+  <div id="list"></div>
+  <div id="view" hidden></div>
+  <div id="printArea"></div>
+</main>
+
+<footer>
+  <div id="srcNote"></div>
+  <div>만든 사람: 자활전문강사 김태균 · AI 동료와 함께 만들어 나눕니다 · 의견·문의 <a href="mailto:jahwalktg@gmail.com?subject=%EC%82%AC%ED%9A%8C%EB%B3%B5%EC%A7%80%EA%B8%B0%EA%B4%80%20%ED%8F%89%EA%B0%80%20%EC%A0%90%EA%B2%80%EA%B8%B0%20%EC%9D%98%EA%B2%AC">jahwalktg@gmail.com</a></div>
+  <div>이 점검기는 준비를 돕는 참고용입니다. 점수·인정 여부는 평가기관의 판단이 기준이며, 애매한 것은 지표 원문과 평가기관에 확인하세요.</div>
+</footer>
+
+<script src="data_jahwal.js"></script>
+<script src="data_swc.js"></script>
+<script src="data_senior.js"></script>
+<script src="data_home.js"></script>
+<script src="data_seoul_swc.js"></script>
+<script src="data_seoul_senior.js"></script>
+<script src="data_seoul_small.js"></script>
+<script src="data_seoul_dis.js"></script>
+<script src="data_gg_senior.js"></script>
+<script src="data_gg_swc.js"></script>
+<script src="data_gg_dis.js"></script>
+<script src="data_child.js"></script>
+<script src="data_dis_res.js"></script>
+<script src="data_dis_short.js"></script>
+<script src="data_dis_voc.js"></script>
+<script src="data_child_res.js"></script>
+<script>
+(function(){
+'use strict';
+var $=function(id){return document.getElementById(id);};
+function el(t,c,txt){var e=document.createElement(t);if(c)e.className=c;if(txt!=null)e.textContent=txt;return e;}
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+
+/* ───── 기관 종류 ───── */
+var ICON={
+ jahwal:'<svg viewBox="0 0 48 48" fill="none" stroke="#0f6b66" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 40h36"/><path d="M10 40V22l14-10 14 10v18"/><path d="M20 40v-9h8v9"/><circle cx="24" cy="22" r="3"/></svg>',
+ custom:'<svg viewBox="0 0 48 48" fill="none" stroke="#0f6b66" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="7" width="26" height="34" rx="3"/><path d="M15 16h14M15 23h14M15 30h8"/><path d="M33 33l7-7 3 3-7 7h-3z"/></svg>',
+ senior:'<svg viewBox="0 0 48 48" fill="none" stroke="#0f6b66" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="20" cy="11" r="4"/><path d="M20 15v12l-5 13M20 27l6 13M14 21l6-2 6 5"/><path d="M32 22v18"/><path d="M32 22c0-3 4-3 4 0"/></svg>',
+ home:'<svg viewBox="0 0 48 48" fill="none" stroke="#0f6b66" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 22L24 9l17 13"/><path d="M11 19v21h26V19"/><path d="M17 40v-9h14v9M17 27h14"/><path d="M20 23h8"/></svg>',
+ seoul_swc:'<svg viewBox="0 0 48 48" fill="none" stroke="#0f6b66" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 40h36"/><rect x="10" y="16" width="28" height="24" rx="2"/><path d="M16 24h4M28 24h4M20 16V9h8v7"/><circle cx="36" cy="10" r="4"/></svg>',
+ child:'<svg viewBox="0 0 48 48" fill="none" stroke="#0f6b66" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="17" cy="14" r="5"/><circle cx="32" cy="17" r="4"/><path d="M8 40c0-8 4-13 9-13s9 5 9 13M25 40c0-6 3-10 7-10s7 4 7 10"/></svg>',
+ swc:'<svg viewBox="0 0 48 48" fill="none" stroke="#8a9b98" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 40h36"/><rect x="10" y="16" width="28" height="24" rx="2"/><path d="M16 24h4M28 24h4M16 31h4M28 31h4M20 16V9h8v7"/></svg>'
+};
+function offi(name,sub,key,nm,ver,extra){var L=function(){return window['EVAL_'+key]||[];};
+ return {name:name,sub:sub,years:[2027],yearLabel:'2027년 평가 (2024~2026 실적)',
+  areas:(window['EVAL_'+key+'_AREAS']||[]).map(function(a){return{k:a.k,nm:a.nm,nos:L().filter(function(i){return i.area===a.k;}).map(function(i){return i.no;})};}),
+  ind:L,opts:true,
+  src:'중앙사회서비스원 「2027년도 사회복지시설 평가 '+nm+' 평가지표」('+ver+') 기준. 원문을 그대로 옮기지 않고 기준·대상기간·확인 자료를 쉬운 말로 줄였습니다. 공통 지표는 사회복지관과 같은 틀에서 '+nm+' 원문과 다른 곳만 고쳤습니다. 원문: 중앙사회서비스원 누리집(kcpass.or.kr) 시설평가 자료실. 뒤에 나오는 정오표가 있으면 그쪽이 우선입니다.',
+  note:'평가내용 항목마다 충족·미충족을 누르면 「기준대로 계산」이 배점기준대로 예상 점수를 냅니다. 해당 없음은 충족처럼 셉니다. '+extra};}
+function seoul(name,key,file,n){var L=function(){return window['EVAL_'+key]||[];};
+ return {name:'서울형 · '+name,sub:n+'개 지표 · 충실·보통·보완 등급 · 2024~2026 실적',years:[2027],yearLabel:'2027년 서울형 평가 (2024~2026 실적)',grade:true,
+  areas:(window['EVAL_'+key+'_AREAS']||[]).map(function(a){return{k:a.k,nm:a.nm,nos:L().filter(function(i){return i.area===a.k;}).map(function(i){return i.no;})};}),
+  ind:L,
+  src:'서울시복지재단 「'+file+'」 기준. 원문 문장을 짧게 줄여 옮겼습니다. 원문: 서울시복지재단 누리집(welfare.seoul.kr) 서울형 평가 자료실. 서울에 있는 시설은 복지부 평가 대신 이 서울형 평가를 받습니다.',
+  note:'서울형은 점수가 아니라 지표마다 충실·보통·보완 등급을 받습니다. 여기서는 충실 2 · 보통 1 · 보완 0으로 바꿔 더해 「몇 개가 충실인지」 가늠하게 했습니다(공식 점수 아님). 「내용이 충실함」을 보는 지표는 항목을 다 갖추면 보통까지만 계산하니, 자신 있으면 예상 칸에 2를 넣으세요.'};}
+var JA=window.EVAL_JAHWAL||[];
+var KINDS={
+ jahwal:{name:'지역자활센터',sub:'2025~2026 성과평가 · 16개 지표 100점',years:[2025,2026],
+   areas:[{k:'A',nm:'참여자 자활성과',nos:[1,2,3,4]},{k:'B',nm:'사업단 운영성과',nos:[5,6,7]},{k:'C',nm:'자활기업 운영성과',nos:[8,9]},{k:'D',nm:'센터 운영성과',nos:[10,12,13,14]},{k:'E',nm:'특성화 지표',nos:[11,15,16]}],
+   ind:function(){return JA;},
+   src:'2025~2026년 지역자활센터 성과평가 안내서 기준(지표별 세부기준 32~85쪽, 자활정보시스템 지표별 메뉴 111~114쪽). 서류·메뉴·불인정 사례를 쉬운 말로 옮겼습니다. 「지역자활센터 업무 도구」의 성과평가 서류 점검표와 같은 내용입니다.',
+   note:'상대평가(5·6·7·9번)와 설문이 들어간 지표는 전국 결과에 따라 점수가 달라집니다. 예상 점수는 스스로 가늠하는 값입니다.'},
+ custom:{name:'우리 기관 점검표',sub:'평가 지표를 직접 넣어 쓰는 빈 점검표',years:null,ind:function(){return S.custom||[];},
+   src:'직접 만든 점검표입니다. 지표·서류는 우리 기관이 받는 평가의 지표 원문을 보고 넣어 주세요.',
+   note:'노인·장애인·아동·사회복지관 등 어느 시설이든, 받는 평가의 지표를 넣으면 같은 방식으로 점검할 수 있습니다.'},
+ senior:offi('노인복지관 · 2027 시설평가','36개 지표 100점 + 가점 1 · 2024~2026 실적','SENIOR','노인복지관','2026.6.8. 정오표 반영본',
+   '가형·나형·다형(연면적)에 따라 B3·C8·C9 기준이 다릅니다. C1~C3은 기본사업 6개 가운데 요건을 갖춘 사업 수를 넣어 계산합니다. B13은 시설이 아니라 지자체 지원 수준입니다.'),
+ home:offi('양로시설 · 2027 시설평가','35개 지표 100점 · 2024~2026 실적','HOME','양로시설','인쇄본_정오 반영본',
+   'C11 특성화 사업 성과는 원문 본문(4점 기준)과 배점표(3점)가 달라 3점으로 셉니다. 원문·정오표로 꼭 확인하세요.'),
+ seoul_swc:seoul('사회복지관','SEOUL_SWC','2027년 서울시 사회복지관 평가지표 자료집_최종(2026.4.16. 정오표 반영)',20),
+ seoul_senior:seoul('노인종합복지관','SEOUL_SENIOR','[최종] 2027년 서울시 노인종합복지관 평가지표 자료집(2026.4.16. 정오표 반영)',20),
+ seoul_small:seoul('소규모노인복지센터','SEOUL_SMALL','2027년 서울시 소규모노인복지센터 평가지표 설명회 자료집(최종)',21),
+ seoul_dis:seoul('장애인주간이용시설','SEOUL_DIS','2027년 서울시 장애인주간이용시설 설명회 자료집(최종)',22),
+ gg_senior:(function(){var L=function(){return window.EVAL_GG_SENIOR||[];};return {name:'경기도형 · 노인복지관',sub:'31개 지표 · 영역 비율로 100점 환산 · 2024~2026 실적',years:[2027],yearLabel:'2027년 경기도형 평가 (2024~2026 실적)',
+   weights:{A:5,B:35,C:45,D:9,E:6},partial:['C'],direct:true,flags:[['direct','지자체 직영 시설 — B5·B9·B13을 빼고 셉니다']],
+   areas:(window.EVAL_GG_SENIOR_AREAS||[]).map(function(a){return{k:a.k,nm:a.nm,nos:L().filter(function(i){return i.area===a.k;}).map(function(i){return i.no;})};}),ind:L,
+   src:'경기복지재단 「2027년도 경기도형 사회복지시설 평가 노인복지관 평가지표(최종)」 기준(경기도노인종합복지관협회가 공개한 공문 첨부, 경기복지재단 평가 누리집 게시본과 같은 파일). 원문 문장을 짧게 줄였습니다. 경기도에 있는 노인복지관은 복지부 평가 대신 이 경기도형 평가를 받습니다.',
+   note:'지표 점수(탁월 4 · 우수 3 · 양호 2 · 미흡 1 등)를 영역 비율(시설 및 환경 5 · 재정 및 조직운영 35 · 프로그램 및 서비스 45 · 이용자의 권리 9 · 시설운영 전반 6%)로 바꿔 100점으로 보여 줍니다. C영역은 가형 5개·나형 4개·다형 3개 사업만 평가하니, 내지 않는 사업은 예상 점수를 비워 두세요. 외부자원·사업비·교육비는 실제로 상대평가라 계산값은 참고입니다. 지자체 직영 시설은 위 점수판에서 체크하면 B5·B9·B13이 빠집니다.'};})(),
+ gg_swc:(function(){var L=function(){return window.EVAL_GG_SWC||[];};return {name:'경기도형 · 사회복지관',sub:'39개 지표 · 영역 비율로 100점 환산 · 2024~2026 실적',years:[2027],yearLabel:'2027년 경기도형 평가 (2024~2026 실적)',
+   weights:{A:3,B:35,C:49,D:6,E:7},partial:['C'],direct:true,flags:[['direct','지자체 직영 시설 — B1·B3·B4·B6·B9·B11을 빼고 셉니다']],
+   areas:(window.EVAL_GG_SWC_AREAS||[]).map(function(a){return{k:a.k,nm:a.nm,nos:L().filter(function(i){return i.area===a.k;}).map(function(i){return i.no;})};}),ind:L,
+   src:'경기복지재단 「2027년도 경기도형 사회복지관 평가지표(최종)」(2026.4.1. 최종본, 경기복지재단 평가 누리집 자료실) 기준. 원문 문장을 짧게 줄였습니다. Q&A Ver.3(2026.11.10.)은 인정범위 풀이라 점수 기준은 그대로입니다. 경기도에 있는 사회복지관은 이 경기도형 평가를 받습니다.',
+   note:'지표 점수를 영역 비율(시설 및 환경 3 · 재정 및 조직운영 35 · 프로그램 및 서비스 49 · 이용자의 권리 6 · 시설운영 전반 7%)로 바꿔 100점으로 보여 줍니다. C2(기획·수행·평가)는 제출한 프로그램 4개를 각각 매기니 평균 점수를 적으세요. 외부자원·사업비·근속률은 실제로 상대평가라 계산값은 참고입니다. 가산점(B3+ 충원 노력, C4 돌봄 통합)은 비율 환산에 넣지 않았습니다.'};})(),
+ gg_dis:(function(){var L=function(){return window.EVAL_GG_DIS||[];};return {name:'경기도형 · 장애인주간이용시설',sub:'22개 지표 100점 · 2024~2026 실적',years:[2027],yearLabel:'2027년 경기도 평가 (2024~2026 실적)',
+   direct:true,flags:[['direct','개인운영시설 — B1 법인의 지원을 빼고 셉니다']],
+   areas:(window.EVAL_GG_DIS_AREAS||[]).map(function(a){return{k:a.k,nm:a.nm,nos:L().filter(function(i){return i.area===a.k;}).map(function(i){return i.no;})};}),ind:L,
+   src:'경기복지재단 「2027년도 경기도 장애인주간이용시설 평가지표(최종)」(2025.3.)와 「평가지표 수정사항」(경기복지재단 평가 누리집 자료실) 기준. 원문 문장을 짧게 줄였고, 수정사항은 해당 항목 설명에 넣었습니다.',
+   note:'충족한 항목 수로 우수·양호·보통·미흡 점수를 냅니다. A5 시설운영 전반(4점)은 인터뷰로 매겨 계산 규칙이 없으니 예상 점수를 직접 적으세요.'};})(),
+ dis_res:(function(){var L=function(){return window.EVAL_DIS_RES||[];};return {name:'장애인거주시설 · 2028 시설평가',sub:'39개 지표 100점 · 2025~2027 실적',years:[2028],yearLabel:'2028년 평가 (2025~2027 실적)',
+   weights:{A:10,B:32,C:38,D:14,E:6},partial:['C','D'],direct:true,flags:[['direct','지자체 직영 시설 — B2·B5·B8을 빼고 셉니다']],
+   areas:(window.EVAL_DIS_RES_AREAS||[]).map(function(a){return{k:a.k,nm:a.nm,nos:L().filter(function(i){return i.area===a.k;}).map(function(i){return i.no;})};}),ind:L,
+   src:'보건복지부·중앙사회서비스원 「2028년 장애인거주시설 평가지표(설명회용)」(중앙사회서비스원 자료실, 2026.12.18. 게시) 기준. 원문 문장을 짧게 줄였습니다. 정오표가 나오면 반영합니다.',
+   note:'항목 수로 정해지는 지표는 「기준대로 계산」으로, 숫자·비율 지표는 배점기준에서 해당하는 칸을 골라 점수를 냅니다. 장애영유아 시설은 D4를 평가하지 않습니다. 영역 비율로 100점 환산하니, 우리 시설 유형에 해당하지 않는 지표는 예상 점수를 비워 두세요. 사업비·외부자원·근속률 등은 상대평가라 계산값은 참고입니다.'};})(),
+ dis_short:(function(){var L=function(){return window.EVAL_DIS_SHORT||[];};return {name:'장애인단기거주시설 · 2028 시설평가',sub:'35개 지표 100점 · 2025~2027 실적',years:[2028],yearLabel:'2028년 평가 (2025~2027 실적)',
+   weights:{A:10,B:30,C:36,D:18,E:6},partial:['C','D'],direct:true,flags:[['direct','지자체 직영 시설 — B2·B5·B8을 빼고 셉니다']],
+   areas:(window.EVAL_DIS_SHORT_AREAS||[]).map(function(a){return{k:a.k,nm:a.nm,nos:L().filter(function(i){return i.area===a.k;}).map(function(i){return i.no;})};}),ind:L,
+   src:'보건복지부·중앙사회서비스원 「2028년 장애인단기거주시설 평가지표(설명회용)」(중앙사회서비스원 자료실, 2026.12.18. 게시) 기준. 원문 문장을 짧게 줄였습니다. 정오표가 나오면 반영합니다.',
+   note:'항목 수로 정해지는 지표는 「기준대로 계산」으로, 숫자·비율 지표는 배점기준에서 해당하는 칸을 골라 점수를 냅니다. 영역 비율로 100점 환산하니, 우리 시설 유형에 해당하지 않는 지표는 예상 점수를 비워 두세요. 사업비·외부자원·근속률 등은 상대평가라 계산값은 참고입니다.'};})(),
+ dis_voc:(function(){var L=function(){return window.EVAL_DIS_VOC||[];};return {name:'장애인직업재활시설 · 2028 시설평가',sub:'37개 지표 100점 · 2025~2027 실적',years:[2028],yearLabel:'2028년 평가 (2025~2027 실적)',
+   weights:{A:10,B:32,C:44,D:8,E:6},partial:['C','D'],direct:true,flags:[['direct','지자체 직영 시설 — B2·B5·B8을 빼고 셉니다']],
+   areas:(window.EVAL_DIS_VOC_AREAS||[]).map(function(a){return{k:a.k,nm:a.nm,nos:L().filter(function(i){return i.area===a.k;}).map(function(i){return i.no;})};}),ind:L,
+   src:'보건복지부·중앙사회서비스원 「2028년 장애인직업재활시설 평가지표(설명회용)」(중앙사회서비스원 자료실, 2026.12.18. 게시) 기준. 원문 문장을 짧게 줄였습니다. 정오표가 나오면 반영합니다.',
+   note:'항목 수로 정해지는 지표는 「기준대로 계산」으로, 숫자·비율 지표는 배점기준에서 해당하는 칸을 골라 점수를 냅니다. 직업적응훈련시설은 C3·C4·C8·C10·C11을 평가하지 않습니다. 영역 비율로 100점 환산하니, 우리 시설 유형에 해당하지 않는 지표는 예상 점수를 비워 두세요. 사업비·외부자원·근속률 등은 상대평가라 계산값은 참고입니다.'};})(),
+ child_res:(function(){var L=function(){return window.EVAL_CHILD_RES||[];};return {name:'아동생활시설 · 2028 시설평가',sub:'38개 지표 100점 · 2025~2027 실적',years:[2028],yearLabel:'2028년 평가 (2025~2027 실적)',
+   weights:{A:10,B:32,C:38,D:14,E:6},partial:['C','D'],direct:true,flags:[['direct','지자체 직영 시설 — B2·B5·B8을 빼고 셉니다']],
+   areas:(window.EVAL_CHILD_RES_AREAS||[]).map(function(a){return{k:a.k,nm:a.nm,nos:L().filter(function(i){return i.area===a.k;}).map(function(i){return i.no;})};}),ind:L,
+   src:'보건복지부·중앙사회서비스원 「2028년 아동생활시설 평가지표(설명회용)」(중앙사회서비스원 자료실, 2026.12.18. 게시) 기준. 원문 문장을 짧게 줄였습니다. 정오표가 나오면 반영합니다.',
+   note:'항목 수로 정해지는 지표는 「기준대로 계산」으로, 숫자·비율 지표는 배점기준에서 해당하는 칸을 골라 점수를 냅니다. 양육·일시보호·보호치료·자립지원 등 시설 유형에 따라 C2~C10·D3~D5 중 평가하는 지표가 다릅니다(지표마다 「해당 유형」 메모). 영역 비율로 100점 환산하니, 우리 시설 유형에 해당하지 않는 지표는 예상 점수를 비워 두세요. 사업비·외부자원·근속률 등은 상대평가라 계산값은 참고입니다.'};})(),
+ child:(function(){var L=function(){return window.EVAL_CHILD||[];};return {name:'지역아동센터 · 2027 평가',sub:'15개 지표 100점 · 정기평가(신규·기존)·수시평가',years:[2027],yearLabel:'2027년 평가 (기존시설 2024~2026 실적)',
+   flags:[['newc','신규시설 정기평가(현장평가 시점 최근 1년) — 끄면 기존시설(3년)']],
+   areas:(window.EVAL_CHILD_AREAS||[]).map(function(a){return{k:a.k,nm:a.nm,nos:L().filter(function(i){return i.area===a.k;}).map(function(i){return i.no;})};}),ind:L,
+   src:'국가아동권리보장원 「2027년 지역아동센터 평가설명회 자료집(배포용)」 Ⅲ. 평가지표(정기평가·수시평가) 기준. 원문 문장을 짧게 줄였습니다. 심화평가 지표는 넣지 않았습니다. 원문: 아동권리보장원 누리집(icareinfo.go.kr) 공지사항.',
+   note:'충족한 항목의 배점을 더해 「평가항목 총점」을 내고, 원문 환산표로 지표 점수로 바꿉니다. 2·1·0점처럼 나눠 주는 항목은 충족을 만점으로 세니 대략입니다. 1-1·1-2·4-3·4-5·4-6·4-7은 지자체 지도점검 결과, 3-5는 복지부 만족도 설문이 그대로 들어갑니다. 서류에 결재란 서명·도장이 빠지면 인정되지 않습니다(희망이음에서 관리한 것은 예외).'};})(),
+ swc:{name:'사회복지관 · 2027 시설평가',sub:'35개 지표 100점 + 가점 1 · 2024~2026 실적',years:[2027],yearLabel:'2027년 평가 (2024~2026 실적)',
+   areas:(window.EVAL_SWC_AREAS||[]).map(function(a){return{k:a.k,nm:a.nm,nos:(window.EVAL_SWC||[]).filter(function(i){return i.area===a.k;}).map(function(i){return i.no;})};}),
+   ind:function(){return window.EVAL_SWC||[];},opts:true,
+   src:'중앙사회서비스원 「2027년도 사회복지시설 평가 사회복지관 평가지표」(인쇄본_정오 반영본)와 정오표(2026.1.16.·2026.6.8.) 기준. 원문을 그대로 옮기지 않고 기준·대상기간·확인 자료를 쉬운 말로 줄였습니다. 원문: 중앙사회서비스원 누리집(kcpass.or.kr) 시설평가 자료실. 뒤에 나오는 정오표가 있으면 그쪽이 우선입니다.',
+   note:'평가내용 항목마다 충족·미충족을 누르면 「기준대로 계산」이 배점기준대로 예상 점수를 냅니다. 해당 없음은 충족처럼 셉니다(예: 주차대수 10대 미만). C2는 제출 프로그램(2026부터 해마다 5개) 평균이라 대략입니다.'}
+};
+KINDS=(function(o,ord){var r={};ord.forEach(function(k){if(o[k])r[k]=o[k];});for(var k in o)if(!r[k])r[k]=o[k];return r;})(KINDS,['jahwal','custom','swc','senior','home','dis_res','dis_short','dis_voc','child_res','seoul_swc','seoul_senior','seoul_small','seoul_dis','gg_senior','gg_swc','gg_dis','child']);
+/* 경기복지재단 회원용 자료로 만든 두 종류(gg_swc·gg_dis)는 공개 저장소에 없음 — 자료 파일이 없으면 목록에서 뺀다 */
+['gg_swc','gg_dis'].forEach(function(k){var d=k==='gg_swc'?window.EVAL_GG_SWC:window.EVAL_GG_DIS;if(!d||!d.length)delete KINDS[k];});
+var CIRC='①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮';
+
+/* ───── 저장 ───── */
+var KEY='ktg.eval-checker.v1';
+function read(){try{return JSON.parse(localStorage.getItem(KEY)||'null');}catch(e){return null;}}
+var S=read()||{};
+S.kind=S.kind&&KINDS[S.kind]&&!KINDS[S.kind].disabled?S.kind:'jahwal';
+S.data=S.data||{};S.owner=S.owner||{};S.custom=S.custom||[];S.customYears=S.customYears||[new Date().getFullYear()];
+function write(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){toast('저장 공간이 모자라 저장하지 못했습니다');}}
+function K(){return KINDS[S.kind];}
+function years(){return K().years||S.customYears;}
+if(!S.year||years().indexOf(S.year)<0){var ty=new Date().getFullYear();S.year=years().indexOf(ty)>=0?ty:years()[years().length-1];}
+function D(){var k=S.kind+'|'+S.year;if(!S.data[k])S.data[k]={st:{},memo:{},est:{}};var d=S.data[k];if(!d.yr)d.yr={};if(!d.calc)d.calc={};return d;}
+S.opt=S.opt||{};
+function owners(){if(!S.owner[S.kind])S.owner[S.kind]={};return S.owner[S.kind];}
+var view='list',filt='all',area=null,query='';
+
+/* 점검할 줄: 서류 d · 시스템 입력 s · 할 일 a ('따로 낼 서류 없음'은 점검 안 함) */
+function rowsOf(ind){
+ var r=[];
+ (ind.i||[]).forEach(function(x,i){r.push({key:ind.no+'|i|'+i,kind:'i',t:CIRC.charAt(i)+' '+x.t,req:!!x.req,y3:!!x.y3,s:[(x.pN!=null&&(x.pN||x.pO)?'배점 '+(x.pN===x.pO?x.pN+'점':'신규 '+x.pN+'점 · 기존 '+x.pO+'점'):''),x.p,(x.docs?'확인 자료: '+x.docs:''),x.note].filter(Boolean).join(' · ')});});
+ (ind.d||[]).forEach(function(x,i){if(!/^따로 낼 서류 없음/.test(x[0]))r.push({key:ind.no+'|d|'+i,kind:'d',t:x[0],s:x[1]});});
+ (ind.s||[]).forEach(function(x,i){r.push({key:ind.no+'|s|'+i,kind:'s',t:x,s:''});});
+ (ind.a||[]).forEach(function(x,i){r.push({key:ind.no+'|a|'+i,kind:'a',t:x[0],s:x[1]});});
+ return r;
+}
+function stat(ind){
+ var st=D().st,rs=rowsOf(ind),y=0,n=0,u=0,x=0;
+ rs.forEach(function(r){var v=st[r.key];if(v==='y')y++;else if(v==='n')n++;else if(v==='x')x++;else u++;});
+ var base=y+n+u;return{y:y,n:n,u:u,x:x,all:rs.length,ratio:base?y/base:(rs.length?1:0)};
+}
+function estOf(ind){var v=D().est[ind.no];return v===''||v==null?null:+v;}
+function excluded(ind){return (K().opts||K().direct)&&S.opt.direct&&ind.ex;}
+function effEst(ind){var e=estOf(ind);if(e==null)return null;if(K().opts&&S.opt.dpen&&ind.area==='D')return 0;return e;}
+function ruleScore(ind){
+ var st=D().st,rs=rowsOf(ind).filter(function(r){return r.kind==='i';}),m=ind.rule.map;
+ function ok(r){var v=st[r.key];return v==='y'||v==='x';}
+ if(ind.rule.sum){var nw=!!S.opt.newc,t=0;(ind.i||[]).forEach(function(x,i){if(rs[i]&&ok(rs[i]))t+=nw?x.pN:x.pO;});var cv=nw?ind.rule.convN:ind.rule.convO;for(var j=0;j<cv.length;j++)if(t>=cv[j][0])return cv[j][1];return 0;}
+ if(ind.rule.groups){var s=0;ind.rule.groups.forEach(function(g){var c=g.filter(function(i){return rs[i]&&ok(rs[i]);}).length;s+=m[c]||0;});return s;}
+ if(rs.some(function(r){return r.req&&!ok(r);}))return ind.rule.reqFail!=null?ind.rule.reqFail:0;
+ var c=rs.filter(ok).length;return m[c]!=null?m[c]:(c>Math.max.apply(null,Object.keys(m).map(Number))?ind.max:0);
+}
+function calcRes(ind){
+ var g=D().calc[ind.no]||{},any=false,sum=0;
+ var parts=ind.calc.parts.map(function(p,pi){
+  if(p.pick){var k=g['pk'+pi];if(k===''||k==null)return{v:null,s:null};any=true;var s=p.pick[+k][1];sum+=s;return{v:p.pick[+k][0],s:s};}
+  var v=null;try{v=p.val(g);}catch(e){}var s=p.score(v,g);if(s!=null){any=true;sum+=s;}return{v:v,s:s};
+ });
+ return{parts:parts,score:any?Math.round(sum*10)/10:null};
+}
+function autoScore(ind){if(ind.calc)return calcRes(ind).score;if(ind.rule)return ruleScore(ind);return Math.round(stat(ind).ratio*ind.max*2)/2;}
+
+/* ───── 그리기 ───── */
+function drawKinds(){
+ var box=$('kinds');box.innerHTML='';
+ Object.keys(KINDS).forEach(function(k){
+  var o=KINDS[k],b=el('button','kind');b.type='button';
+  b.innerHTML=(ICON[k]||ICON[k.split('_')[1]]||ICON[k.split('_')[0]]||ICON.seoul_swc)+'<div><b>'+esc(o.name)+'</b><span>'+esc(o.sub)+'</span></div>';
+  b.setAttribute('aria-pressed',String(S.kind===k));
+  if(o.disabled){b.disabled=true;b.title='지표 원문을 대조한 뒤 넣을 예정입니다. 지금은 「우리 기관 점검표」에 직접 넣어 쓸 수 있습니다.';}
+  b.onclick=function(){S.kind=k;if(years().indexOf(S.year)<0)S.year=years()[years().length-1];area=null;write();all();};
+  box.appendChild(b);
+ });
+}
+function drawYears(){
+ var box=$('years');box.innerHTML='';
+ years().forEach(function(y){var b=el('button',null,K().yearLabel||y+'년');b.type='button';b.setAttribute('aria-pressed',String(S.year===y));b.onclick=function(){S.year=y;write();all();};box.appendChild(b);});
+ if(S.kind==='custom'){var a=el('button',null,'+ 연도');a.type='button';a.title='점검할 연도 하나 더';a.onclick=function(){var v=prompt('더할 연도(네 자리)',String(Math.max.apply(null,S.customYears)+1));v=parseInt(v,10);if(v>2000&&v<2100&&S.customYears.indexOf(v)<0){S.customYears.push(v);S.customYears.sort();S.year=v;write();all();}};box.appendChild(a);}
+}
+function areasOf(){
+ var k=K(),inds=k.ind();
+ if(k.areas)return k.areas.map(function(a){return{k:a.k,nm:a.nm,list:inds.filter(function(i){return a.nos.indexOf(i.no)>=0;})};});
+ var m={},order=[];inds.forEach(function(i){var a=i.area||'기타';if(!m[a]){m[a]=[];order.push(a);}m[a].push(i);});
+ return order.map(function(a){return{k:a,nm:a,list:m[a]};});
+}
+function weighted(){var W=K().weights,P=K().partial||[],v=0;
+ areasOf().forEach(function(a){var mx=0,e=0;a.list.forEach(function(i){if(i.bonus||excluded(i))return;var x=effEst(i);if(P.indexOf(a.k)>=0&&x==null)return;mx+=+i.max||0;e+=x||0;});if(mx&&W[a.k])v+=W[a.k]*e/mx;});
+ return {v:Math.round(v*10)/10};}
+function drawBoard(){
+ var inds=K().ind().filter(function(i){return !excluded(i);}),max=0,est=0,noEst=0,ry=0,rb=0,miss=0,bonus=0;
+ inds.forEach(function(i){if(!i.bonus)max+=+i.max||0;var e=effEst(i);if(e==null)noEst++;else if(i.bonus)bonus+=e;else est+=e;var s=stat(i);ry+=s.y;rb+=s.y+s.n+s.u;miss+=s.n;});
+ var scaled=(K().opts||K().direct)&&S.opt.direct&&max,wt=K().weights?weighted():null;
+ $('tot').innerHTML=wt?fmt(wt.v+bonus)+'<small> / 100 (비율 환산)</small>':fmt(scaled?est*100/max+bonus:est+bonus)+'<small> / '+(scaled?'100 (환산)':fmt(max))+'</small>';
+ $('totSub').textContent=inds.length?((noEst?'예상 점수 안 적은 지표 '+noEst+'개':'모든 지표에 예상 점수를 적었습니다')+(bonus?' · 가점 '+fmt(bonus)+' 포함':'')+(scaled?' · 원점수 '+fmt(est)+'/'+fmt(max):'')+(wt?' · 원점수 '+fmt(est)+' · 영역 비율로 바꾼 값':'')):'아직 지표가 없습니다';
+ var p=rb?ry/rb:0,c=2*Math.PI*26;
+ $('ring').innerHTML='<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="26" fill="none" stroke="#edf1ee" stroke-width="8"/><circle cx="32" cy="32" r="26" fill="none" stroke="#0f6b66" stroke-width="8" stroke-linecap="round" stroke-dasharray="'+(c*p).toFixed(1)+' '+c.toFixed(1)+'" transform="rotate(-90 32 32)"/><text x="32" y="37" text-anchor="middle" font-size="15" font-weight="800" fill="#1d2b2d">'+Math.round(p*100)+'%</text></svg><div><b>준비한 줄 '+ry+' / '+rb+'</b><span>'+(miss?'<span class="miss">없음 '+miss+'줄</span> · ':'')+'해당 없음은 빼고 셉니다</span></div>';
+ var box=$('areas');box.innerHTML='';
+ areasOf().forEach(function(a){
+  var mx=0,e=0,yy=0,bb=0;a.list.forEach(function(i){if(excluded(i))return;if(!i.bonus)mx+=+i.max||0;e+=effEst(i)||0;var s=stat(i);yy+=s.y;bb+=s.y+s.n+s.u;});
+  var b=el('button','area');b.type='button';b.setAttribute('aria-pressed',String(area===a.k));
+  b.innerHTML='<div class="nm">'+esc(a.nm)+'</div><div class="pt">예상 '+fmt(e)+' / '+fmt(mx)+'점 · 준비 '+(bb?Math.round(yy/bb*100):0)+'%</div><div class="meter"><i style="width:'+(bb?yy/bb*100:0)+'%"></i></div>';
+  b.title='누르면 이 영역 지표만 봅니다. 다시 누르면 모두';
+  b.onclick=function(){area=area===a.k?null:a.k;all();};
+  box.appendChild(b);
+ });
+ var bn=$('boardNote');bn.textContent=K().note||'';
+ if(K().flags){K().flags.forEach(function(o){var l=el('label');l.style.cssText='display:flex;gap:6px;align-items:center;margin-top:6px;color:var(--ink)';
+   var c=el('input');c.type='checkbox';c.checked=!!S.opt[o[0]];c.onchange=function(){S.opt[o[0]]=c.checked;write();all();};l.appendChild(c);l.appendChild(document.createTextNode(o[1]));bn.appendChild(l);});}
+ if(K().opts){
+  [['direct','지자체 직영시설 (평가 제외 지표 '+K().ind().filter(function(i){return i.ex;}).map(function(i){return i.no;}).join('·')+' 빼고 100점으로 환산)'],['dpen','평가기간에 '+(S.kind==='home'?'생활인':'이용자')+' 인권·학대 관련 행정처분이 있음 (D영역 0점)']].forEach(function(o){
+   var l=el('label');l.style.cssText='display:flex;gap:6px;align-items:center;margin-top:6px;color:var(--ink)';
+   var c=el('input');c.type='checkbox';c.checked=!!S.opt[o[0]];c.onchange=function(){S.opt[o[0]]=c.checked;write();all();};
+   l.appendChild(c);l.appendChild(document.createTextNode(o[1]));bn.appendChild(l);
+  });
+ }
+}
+function GN(v){return v>=2?'충실':v>=1?'보통':'보완';}
+function fmt(n){return (Math.round(n*10)/10).toString();}
+function matches(ind){
+ if(area){var a=areasOf().filter(function(x){return x.k===area;})[0];if(a&&a.list.indexOf(ind)<0)return false;}
+ if(filt==='miss'){var s=stat(ind);if(!(s.n||s.u))return false;}
+ if(query){var hay=[ind.no,ind.name,ind.who,ind.area].concat((ind.i||[]).map(function(x){return [x.t,x.docs,x.note].join(' ');})).concat((ind.d||[]).map(function(x){return x.join(' ');}),ind.s||[],ind.c||[],(ind.a||[]).map(function(x){return x.join(' ');}),ind.bad||[],owners()[ind.no]||'').join(' ').toLowerCase();if(hay.indexOf(query.toLowerCase())<0)return false;}
+ return true;
+}
+var openSet={};
+var SVG={
+ i:'<svg viewBox="0 0 24 24" fill="none" stroke="#0f6b66" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6l2 2 3-3M4 13l2 2 3-3M4 20l2 2 3-3M13 7h7M13 14h7M13 21h5"/></svg>',
+ d:'<svg viewBox="0 0 24 24" fill="none" stroke="#0f6b66" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>',
+ s:'<svg viewBox="0 0 24 24" fill="none" stroke="#0f6b66" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4M7 10h6"/></svg>',
+ a:'<svg viewBox="0 0 24 24" fill="none" stroke="#0f6b66" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h11"/></svg>',
+ bad:'<svg viewBox="0 0 24 24" fill="none" stroke="#c2491d" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M6 6l12 12"/></svg>',
+ c:'<svg viewBox="0 0 24 24" fill="none" stroke="#0f6b66" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>',
+ f:'<svg viewBox="0 0 24 24" fill="none" stroke="#0f6b66" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12l-8.5 8.5a5 5 0 0 1-7-7L14 5a3.3 3.3 0 0 1 4.7 4.7l-8.6 8.6a1.7 1.7 0 0 1-2.4-2.4L15.5 8"/></svg>'
+};
+var LBL={i:'평가 항목',d:'챙길 서류',s:(S.kind==='jahwal'?'자활정보시스템에 입력할 곳':'입력할 곳'),a:'할 일 · 확인'};
+function drawList(){
+ var box=$('list');box.innerHTML='';
+ var inds=K().ind().filter(matches);
+ if(!K().ind().length){box.innerHTML='<div class="empty">아직 넣은 지표가 없습니다. 위 「우리 기관 점검표 직접 만들기」에서 지표를 넣어 주세요.</div>';return;}
+ if(!inds.length){box.innerHTML='<div class="empty">조건에 맞는 지표가 없습니다.</div>';return;}
+ inds.forEach(function(ind){box.appendChild(card(ind));});
+}
+function card(ind){
+ var s=stat(ind),e=estOf(ind),det=el('details','ind');
+ if(s.all&&!s.n&&!s.u)det.classList.add('done');
+ if(openSet[ind.no]||query)det.open=true;
+ det.ontoggle=function(){openSet[ind.no]=det.open;if(det.open)loadFiles(ind,det);};
+ var sm=el('summary');
+ sm.innerHTML='<div class="no'+(String(ind.no).length>2?' long':'')+'">'+esc(ind.no)+'</div><div class="nm"><b>'+esc(ind.name)+'</b>'+(ind.rel?'<span class="tag rel">상대평가·설문</span>':'')+'<small>'+(K().grade?'등급 충실·보통·보완':fmt(+ind.max||0)+'점')+(ind.pages?' · 안내서 '+esc(ind.pages):'')+(owners()[ind.no]?' · 담당 '+esc(owners()[ind.no]):'')+'</small></div>'+
+  '<div class="sumr"><span class="pct">준비 '+(s.y)+'/'+(s.y+s.n+s.u)+'</span>'+(s.n?'<span class="miss">없음 '+s.n+'</span>':'')+'<span class="est">'+(e==null?'— ':(K().grade?GN(e)+' ':'')+fmt(e))+'<small style="color:var(--sub);font-weight:600"> / '+fmt(+ind.max||0)+'</small></span></div>';
+ det.appendChild(sm);
+ var body=el('div','body');
+ if(ind.who)body.appendChild(el('p','who',ind.who));
+ if(ind.note)body.appendChild(el('p','who','※ '+ind.note));
+ var r2=el('div','row2');
+ var ow=el('input');ow.placeholder='담당자';ow.value=owners()[ind.no]||'';ow.onchange=function(){owners()[ind.no]=ow.value.trim();write();drawBoard();refreshSummary(ind,det);};
+ var l1=el('label',null,'담당자 ');l1.appendChild(ow);r2.appendChild(l1);
+ var es=el('input','estin');es.type='number';es.min=0;es.max=ind.max;es.step=0.5;es.value=e==null?'':e;
+ es.onchange=function(){var v=es.value===''?'':Math.max(0,Math.min(+ind.max,+es.value));D().est[ind.no]=v;es.value=v;write();drawBoard();refreshSummary(ind,det);};
+ var l2=el('label',null,'예상 점수 ');l2.appendChild(es);l2.appendChild(document.createTextNode(' / '+fmt(+ind.max||0)));r2.appendChild(l2);
+ var auto=el('button','btn s',(ind.rule||ind.calc)?'기준대로 계산':'준비한 만큼');auto.type='button';auto.title=(ind.rule||ind.calc)?'충족한 항목 수·계산 값으로 배점기준대로 점수를 넣습니다':'있음 비율 × 배점을 0.5점 단위로 넣습니다(대략)';
+ auto.onclick=function(){var v=autoScore(ind);if(v==null){toast('계산 칸에 숫자를 먼저 넣어 주세요');return;}D().est[ind.no]=v;es.value=v;write();drawBoard();refreshSummary(ind,det);};
+ r2.appendChild(auto);
+ if(ind.custom){var del=el('button','btn s','이 지표 지우기');del.type='button';del.onclick=function(){if(!confirm('「'+ind.name+'」 지표를 지울까요? 점검 표시도 함께 사라집니다.'))return;S.custom=S.custom.filter(function(x){return x!==ind;});write();all();};r2.appendChild(del);}
+ body.appendChild(r2);
+ if(excluded(ind))body.appendChild(el('p','warnbox','지자체 직영시설은 이 지표를 평가하지 않습니다(점수판에서 빠짐).'));
+ if(ind.calc)body.appendChild(calcBox(ind,det,es));
+ var rs=rowsOf(ind);
+ ['i','d','s','a'].forEach(function(k){
+  var part=rs.filter(function(r){return r.kind===k;});
+  if(k==='d'&&!part.length&&ind.d&&ind.d.length){body.appendChild(head(k));body.appendChild(el('p','who','따로 낼 서류 없음 — '+(ind.d[0][1]||'')));return;}
+  if(!part.length)return;
+  body.appendChild(head(k));
+  part.forEach(function(r){body.appendChild(chkRow(r,ind,det));});
+ });
+ if(ind.c&&ind.c.length){body.appendChild(head('c','성과관리에서 확인할 곳'));var ul=el('ul','menus');ind.c.forEach(function(x){ul.appendChild(el('li',null,x));});body.appendChild(ul);}
+ if(ind.bad&&ind.bad.length){body.appendChild(head('bad','이러면 인정 안 돼요'));var ul2=el('ul','bad');ind.bad.forEach(function(x){ul2.appendChild(el('li',null,x));});body.appendChild(ul2);}
+ if(ind.link){var p=el('p');p.style.margin='10px 0 0';var a=el('a',null,ind.link[1]+' ↗');a.href=(/^http/.test(ind.link[0])?ind.link[0]:'https://jahwalktg.github.io/jahwal-tools/'+ind.link[0].replace(/^\.\.\//,''));a.target='_blank';a.rel='noopener';p.appendChild(a);body.appendChild(p);}
+ body.appendChild(head('f','첨부 서류·사진 ('+S.year+'년)'));
+ var att=el('div','att');att.dataset.no=ind.no;
+ att.innerHTML='<div class="bar" style="margin:0"><label class="btn s">파일 고르기<input type="file" multiple hidden></label><span>또는 여기로 끌어 놓기 · 이 브라우저에만 저장, 개인정보 든 서류는 넣지 마세요</span></div><ul></ul>';
+ att.querySelector('input').onchange=function(ev){addFiles(ind,ev.target.files,det);ev.target.value='';};
+ att.ondragover=function(ev){ev.preventDefault();att.classList.add('on');};
+ att.ondragleave=function(){att.classList.remove('on');};
+ att.ondrop=function(ev){ev.preventDefault();att.classList.remove('on');addFiles(ind,ev.dataTransfer.files,det);};
+ body.appendChild(att);
+ var memo=el('textarea','memo');memo.placeholder='메모: 서류 위치(폴더·캐비닛), 빠진 달, 누구에게 받을지 등';memo.value=D().memo[ind.no]||'';
+ memo.oninput=function(){D().memo[ind.no]=memo.value;write();};
+ body.appendChild(memo);
+ det.appendChild(body);
+ if(det.open)loadFiles(ind,det);
+ return det;
+}
+function calcBox(ind,det,es){
+ var box=el('div','calc');box.appendChild(el('div','h4',null));box.firstChild.innerHTML=SVG.c.replace('<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>','<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 12h2M12 12h2M16 12h0M8 16h2M12 16h2"/>')+'<span>숫자로 계산하기</span>';
+ var g=D().calc[ind.no]||(D().calc[ind.no]={});
+ var out=[];
+ ind.calc.parts.forEach(function(p,pi){
+  var sec=el('div','cpart');sec.appendChild(el('b',null,p.t));
+  var grid=el('div','cgrid');var nf=p.f?p.f.length:0;if(nf===9||nf===6)grid.style.gridTemplateColumns='repeat('+(nf/3)+',minmax(0,1fr))';
+  if(p.pick){var sel=el('select');sel.appendChild(new Option('고르세요',''));p.pick.forEach(function(o,oi){sel.appendChild(new Option(o[0]+(K().grade?' ('+GN(o[1])+')':' ('+o[1]+'점)'),String(oi)));});sel.value=g['pk'+pi]==null?'':g['pk'+pi];sel.onchange=function(){g['pk'+pi]=sel.value;write();upd();};grid.appendChild(sel);}
+  else p.f.forEach(function(f){var l=el('label');l.appendChild(el('span',null,f[1]));var inp=el('input');inp.type='number';inp.inputMode='decimal';inp.value=g[f[0]]==null?'':g[f[0]];inp.oninput=function(){g[f[0]]=inp.value;write();upd();};l.appendChild(inp);grid.appendChild(l);});
+  sec.appendChild(grid);var res=el('div','cres');sec.appendChild(res);out.push(res);
+  if(p.hint)sec.appendChild(el('small',null,p.hint));
+  box.appendChild(sec);
+ });
+ var tot=el('div','ctot');box.appendChild(tot);
+ function upd(){var r=calcRes(ind);r.parts.forEach(function(x,i){var p=ind.calc.parts[i];out[i].textContent=x.s==null?'숫자를 넣으면 계산됩니다':(p.pick?'':'계산 값 '+(typeof x.v==='number'?x.v.toLocaleString('ko-KR'):x.v)+(p.unit||'')+' → ')+(K().grade?GN(x.s):x.s+'점');});tot.textContent=r.score==null?'':(K().grade?'계산 등급 '+GN(r.score):'계산 점수 합 '+fmt(r.score)+' / '+fmt(ind.max)+'점')+' — 「기준대로 계산」을 누르면 예상 점수에 넣습니다';}
+ upd();return box;
+}
+function head(k,txt){var h=el('div','h4');h.innerHTML=SVG[k]+'<span>'+esc(txt||LBL[k])+'</span>';return h;}
+function chkRow(r,ind,det){
+ var v=D().st[r.key]||'',row=el('div','chk'+(v?' st-'+v:''));
+ var tri=el('span','tri');tri.setAttribute('role','group');tri.setAttribute('aria-label','점검');
+ [['y',r.kind==='i'?'충족':r.kind==='d'?'있음':(r.kind==='s'?'입력함':'했음')],['n',r.kind==='i'?'미충족':r.kind==='d'?'없음':'안 함'],['x','해당 없음']].forEach(function(o){
+  var b=el('button',v===o[0]?'on':'',o[1]);b.type='button';b.dataset.v=o[0];b.setAttribute('aria-pressed',String(v===o[0]));
+  b.onclick=function(){var cur=D().st[r.key];if(cur===o[0])delete D().st[r.key];else D().st[r.key]=o[0];write();if(row._warn)row._warn();
+   var nv=D().st[r.key]||'';row.className='chk'+(nv?' st-'+nv:'');tri.querySelectorAll('button').forEach(function(bb){var on=bb.dataset.v===nv;bb.classList.toggle('on',on);bb.setAttribute('aria-pressed',String(on));});
+   drawBoard();refreshSummary(ind,det);};
+  tri.appendChild(b);
+ });
+ row.appendChild(tri);
+ var t=el('div','t');var bt=el('b',null,r.t);if(r.req){var rq=el('span','tag rel','필수');rq.style.display='inline-block';bt.appendChild(rq);}t.appendChild(bt);if(r.s)t.appendChild(el('span',null,r.s));
+ if(r.y3){var yb=el('div','yrs');yb.appendChild(el('em',null,'증빙 있는 해'));var yr=D().yr[r.key]||{};
+  function warn(){var miss=['2024','2025','2026'].filter(function(y){return !(D().yr[r.key]||{})[y];});wn.textContent=(D().st[r.key]==='y'&&miss.length)?'3년 매년 있어야 인정 — 빠진 해: '+miss.join(', '):'';}
+  ['2024','2025','2026'].forEach(function(y){var l=el('label');var c=el('input');c.type='checkbox';c.checked=!!yr[y];c.onchange=function(){var o=D().yr[r.key]||(D().yr[r.key]={});o[y]=c.checked;write();warn();};l.appendChild(c);l.appendChild(document.createTextNode(y));yb.appendChild(l);});
+  var wn=el('strong','ywarn');yb.appendChild(wn);t.appendChild(yb);warn();row._warn=warn;}
+ row.appendChild(t);
+ return row;
+}
+function refreshSummary(ind,det){
+ var nd=card(ind);var oldSum=det.querySelector('summary');det.replaceChild(nd.querySelector('summary'),oldSum);
+ var s=stat(ind);det.classList.toggle('done',!!(s.all&&!s.n&&!s.u));
+}
+
+/* ───── 남은 일 · 담당자별 ───── */
+function missRows(ind){var st=D().st;return rowsOf(ind).filter(function(r){var v=st[r.key];return v!=='y'&&v!=='x';}).map(function(r){r.v=st[r.key]||'';return r;});}
+function drawTodo(){
+ var box=$('view');box.innerHTML='';
+ var bar=el('div','bar');var cp=el('button','btn p','남은 일 목록 복사');cp.type='button';cp.onclick=function(){copy(todoText());};bar.appendChild(cp);
+ bar.appendChild(el('span',null,'빨간 줄 = 「없음」을 누른 것, 검은 줄 = 아직 안 봄'));bar.lastChild.style.cssText='font-size:.86rem;color:var(--sub)';
+ box.appendChild(bar);
+ var any=false;
+ K().ind().filter(matches).forEach(function(ind){
+  var m=missRows(ind);if(!m.length)return;any=true;
+  var d=el('div','todo');d.innerHTML='<h3>'+esc(ind.no)+'. '+esc(ind.name)+'<small>'+(owners()[ind.no]?'담당 '+esc(owners()[ind.no])+' · ':'')+'남은 '+m.length+'줄</small></h3>';
+  var ul=el('ul');m.forEach(function(r){var li=el('li',r.v==='n'?'n':'');li.textContent=r.t;li.appendChild(el('em',null,LBL[r.kind]));ul.appendChild(li);});
+  d.appendChild(ul);box.appendChild(d);
+ });
+ if(!any)box.appendChild(el('div','empty','남은 일이 없습니다. 모든 줄을 있음 또는 해당 없음으로 표시했습니다.'));
+}
+function todoText(){
+ var out=[K().name+' 평가 준비 — '+S.year+'년 남은 일 ('+today()+')'];
+ K().ind().filter(matches).forEach(function(ind){var m=missRows(ind);if(!m.length)return;out.push('');out.push('■ '+ind.no+'. '+ind.name+(owners()[ind.no]?' (담당 '+owners()[ind.no]+')':''));m.forEach(function(r){out.push((r.v==='n'?' ✕ ':' · ')+r.t);});});
+ return out.join('\n');
+}
+function drawOwner(){
+ var box=$('view');box.innerHTML='';
+ var g={},order=[];
+ K().ind().filter(matches).forEach(function(ind){var o=owners()[ind.no]||'담당자 안 정함';if(!g[o]){g[o]=[];order.push(o);}g[o].push(ind);});
+ order.sort(function(a,b){return a==='담당자 안 정함'?1:b==='담당자 안 정함'?-1:a.localeCompare(b,'ko');});
+ if(!order.length){box.appendChild(el('div','empty','지표가 없습니다.'));return;}
+ order.forEach(function(o){
+  var d=el('div','todo'),tot=0;g[o].forEach(function(i){tot+=missRows(i).length;});
+  d.innerHTML='<h3>'+esc(o)+'<small>지표 '+g[o].length+'개 · 남은 '+tot+'줄</small></h3>';
+  var ul=el('ul');g[o].forEach(function(i){var s=stat(i);var li=el('li',s.n?'n':'');li.textContent=i.no+'. '+i.name+' — 준비 '+s.y+'/'+(s.y+s.n+s.u)+(s.n?', 없음 '+s.n:'');ul.appendChild(li);});
+  d.appendChild(ul);box.appendChild(d);
+ });
+}
+
+/* ───── 첨부 (IndexedDB) ───── */
+var dbp=null;
+function db(){if(dbp)return dbp;dbp=new Promise(function(res,rej){if(!window.indexedDB)return rej();var r=indexedDB.open('ktg-eval-checker',1);r.onupgradeneeded=function(){r.result.createObjectStore('files',{keyPath:'id',autoIncrement:true}).createIndex('k','k');};r.onsuccess=function(){res(r.result);};r.onerror=function(){rej(r.error);};});return dbp;}
+function fkey(ind){return S.kind+'|'+S.year+'|'+ind.no;}
+function addFiles(ind,files,det){
+ var list=[].slice.call(files||[]);if(!list.length)return;
+ var big=list.filter(function(f){return f.size>30*1024*1024;});if(big.length){toast('30MB가 넘는 파일은 넣지 않았습니다: '+big.map(function(f){return f.name;}).join(', '));}
+ list=list.filter(function(f){return f.size<=30*1024*1024;});
+ db().then(function(d){var tx=d.transaction('files','readwrite'),os=tx.objectStore('files');list.forEach(function(f){os.add({k:fkey(ind),name:f.name,type:f.type,size:f.size,date:Date.now(),blob:f});});tx.oncomplete=function(){toast(list.length+'개 파일을 넣었습니다');loadFiles(ind,det);};tx.onerror=function(){toast('파일을 저장하지 못했습니다(저장 공간 부족일 수 있음)');};})
+ .catch(function(){toast('이 브라우저에서는 파일 첨부를 쓸 수 없습니다');});
+}
+function loadFiles(ind,det){
+ var ul=det.querySelector('.att ul');if(!ul)return;
+ db().then(function(d){var req=d.transaction('files').objectStore('files').index('k').getAll(fkey(ind));req.onsuccess=function(){
+  ul.innerHTML='';req.result.forEach(function(f){
+   var li=el('li');li.appendChild(el('span',null,f.name+' ('+Math.max(1,Math.round(f.size/1024))+'KB)'));
+   var o=el('button','btn s','열기');o.type='button';o.onclick=function(){var u=URL.createObjectURL(f.blob);window.open(u,'_blank');setTimeout(function(){URL.revokeObjectURL(u);},60000);};
+   var x=el('button','btn s','지우기');x.type='button';x.onclick=function(){if(!confirm('「'+f.name+'」을 지울까요?'))return;var t=d.transaction('files','readwrite');t.objectStore('files').delete(f.id);t.oncomplete=function(){loadFiles(ind,det);};};
+   li.appendChild(o);li.appendChild(x);ul.appendChild(li);
+  });
+ };}).catch(function(){});
+}
+
+/* ───── 직접 만들기 ───── */
+$('mkAdd').onclick=function(){
+ var name=$('mkName').value.trim(),max=parseFloat($('mkMax').value)||0,areaNm=$('mkArea').value.trim()||'기타';
+ if(!name){toast('지표 이름을 적어 주세요');$('mkName').focus();return;}
+ var lines=$('mkDocs').value.split('\n').map(function(x){return x.trim();}).filter(Boolean);
+ var no=(S.custom.reduce(function(m,i){return Math.max(m,i.no);},0))+1;
+ S.custom.push({no:no,name:name,max:max,area:areaNm,custom:true,d:lines.map(function(x){var p=x.split(' - ');return[p[0].trim(),p.slice(1).join(' - ').trim()];})});
+ $('mkName').value='';$('mkMax').value='';$('mkDocs').value='';write();all();toast('「'+name+'」 지표를 넣었습니다');
+};
+$('mkClear').onclick=function(){if(!S.custom.length)return;if(!confirm('직접 만든 지표 '+S.custom.length+'개를 모두 지울까요?'))return;S.custom=[];write();all();};
+
+/* ───── 저장·불러오기·인쇄 ───── */
+function today(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+$('btnSave').onclick=function(){
+ var blob=new Blob([JSON.stringify({app:'ktg-eval-checker',v:1,saved:today(),state:S},null,1)],{type:'application/json'});
+ var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='평가점검_'+today()+'.json';document.body.appendChild(a);a.click();a.remove();
+ toast('점검 표시·메모·담당자·직접 만든 지표를 파일로 저장했습니다(첨부 파일은 빠집니다)');
+};
+$('fileLoad').onchange=function(ev){
+ var f=ev.target.files[0];if(!f)return;var r=new FileReader();
+ r.onload=function(){try{var j=JSON.parse(r.result);if(j.app!=='ktg-eval-checker'||!j.state)throw 0;if(!confirm('불러오면 지금 이 브라우저의 점검 내용이 파일 내용으로 바뀝니다. 계속할까요?'))return;S=j.state;S.data=S.data||{};S.owner=S.owner||{};S.custom=S.custom||[];S.customYears=S.customYears||[new Date().getFullYear()];write();all();toast('불러왔습니다');}catch(e){toast('이 점검기에서 저장한 파일이 아닙니다');}};
+ r.readAsText(f,'utf-8');ev.target.value='';
+};
+$('btnPrint').onclick=function(){
+ var h=['<h2>'+esc(K().name)+' 평가 점검표 — '+S.year+'년 <small style="font-size:10pt;font-weight:400">('+today()+' 출력)</small></h2>'];
+ K().ind().filter(matches).forEach(function(ind){
+  var s=stat(ind),e=estOf(ind);
+  h.push('<table><tr><th colspan="3" style="text-align:left">'+esc(ind.no)+'. '+esc(ind.name)+' · '+fmt(+ind.max||0)+'점 · 예상 '+(e==null?'—':fmt(e))+' · 담당 '+esc(owners()[ind.no]||'')+' · 준비 '+s.y+'/'+(s.y+s.n+s.u)+'</th></tr>');
+  rowsOf(ind).forEach(function(r){var v=D().st[r.key];h.push('<tr><td style="width:34pt;text-align:center">'+(v==='y'?'✓':v==='n'?'✕':v==='x'?'-':'□')+'</td><td style="width:70pt">'+esc(LBL[r.kind])+'</td><td>'+esc(r.t)+(r.s?' <span style="color:#666">— '+esc(r.s)+'</span>':'')+'</td></tr>');});
+  if(D().memo[ind.no])h.push('<tr><td colspan="3">메모: '+esc(D().memo[ind.no])+'</td></tr>');
+  h.push('</table>');
+ });
+ h.push('<p style="font-size:9pt">✓ 있음(입력함·했음) · ✕ 없음 · - 해당 없음 · □ 아직 안 봄 &nbsp;|&nbsp; '+esc(K().src||'')+'</p>');
+ $('printArea').innerHTML=h.join('');window.print();
+};
+function copy(t){(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){toast('복사했습니다. 붙여 넣기(Ctrl+V) 하세요');},function(){var ta=el('textarea');ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');toast('복사했습니다');}catch(e){prompt('아래 글을 복사하세요',t);}ta.remove();});}
+var tt;function toast(m){var d=$('toastEl');if(!d){d=el('div','toast');d.id='toastEl';d.setAttribute('role','status');document.body.appendChild(d);}d.textContent=m;d.hidden=false;clearTimeout(tt);tt=setTimeout(function(){d.hidden=true;},2800);}
+
+/* ───── 보기·거르기 ───── */
+$('views').onclick=function(ev){var b=ev.target.closest('button');if(!b)return;view=b.dataset.view;all();};
+$('filters').onclick=function(ev){var b=ev.target.closest('button');if(!b)return;filt=b.dataset.f;all();};
+var qt;$('q').oninput=function(){clearTimeout(qt);qt=setTimeout(function(){query=$('q').value.trim();all();},200);};
+
+function all(){
+ LBL.s=S.kind==='jahwal'?'자활정보시스템에 입력할 곳':'입력할 곳';
+ drawKinds();drawYears();drawBoard();
+ $('makerBox').hidden=S.kind!=='custom';
+ [].forEach.call($('views').children,function(b){b.setAttribute('aria-pressed',String(b.dataset.view===view));});
+ [].forEach.call($('filters').children,function(b){b.setAttribute('aria-pressed',String(b.dataset.f===filt));});
+ $('list').hidden=view!=='list';$('view').hidden=view==='list';
+ if(view==='list')drawList();else if(view==='todo')drawTodo();else drawOwner();
+ $('srcNote').textContent=K().src||'';
+}
+if(!read())$('help').open=true;
+all();
+})();
+</script>
+</body>
+</html>
